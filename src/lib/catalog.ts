@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import type { Locale, Page, Post, Product, Term } from './types';
 import { supabaseAdmin } from './supabase/admin';
+import { listCustomProducts } from './product-store';
 
 /**
  * Catalogue access with two interchangeable sources:
@@ -54,9 +55,18 @@ const mapProduct = (r: any): Product => ({
 const mapPage = (r: any): Page => ({ key: r.key, slug: r.slug, title: r.title, type: r.type, description: r.description ?? '', html: r.html ?? '', image: r.image ?? '' });
 const mapPost = (r: any): Post => ({ key: r.key, slug: r.slug, title: r.title, description: r.description ?? '', html: r.html ?? '', image: r.image ?? '', date: r.date ?? '', categories: r.categories ?? [] });
 
+/** Admin edits call this so the next request sees the change (the in-memory cache is otherwise long-lived). */
+export function clearCatalogCache() { cache.clear(); }
+
 export const getProducts = (l: Locale) =>
-  cached<Product[]>(`products:${l}`, async () =>
-    SOURCE === 'local' ? readLocal<Product[]>(`products-${l}.json`) : (await fetchAll('products', l)).map(mapProduct));
+  cached<Product[]>(`products:${l}`, async () => {
+    const base = SOURCE === 'local' ? readLocal<Product[]>(`products-${l}.json`) : (await fetchAll('products', l)).map(mapProduct);
+    // Products added in the admin area (key custom/...) come first; de-duplicated when the Supabase catalogue already holds them.
+    const extra = await listCustomProducts(l).catch(() => [] as Product[]);
+    if (extra.length === 0) return base;
+    const keys = new Set(extra.map((x) => x.key));
+    return [...extra, ...base.filter((x) => !keys.has(x.key))];
+  });
 
 export const getPages = (l: Locale) =>
   cached<Page[]>(`pages:${l}`, async () =>

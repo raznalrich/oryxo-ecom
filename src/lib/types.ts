@@ -45,15 +45,24 @@ export interface Post {
   categories: string[];
 }
 
+export interface LineOptions {
+  s?: 'printed' | 'embroidered'; // design style
+  c?: string; // product colour
+  m?: string; // material
+  n?: string; // notes for delivery
+}
+
 export interface CartLine {
   k: string; // product key
   q: number; // quantity
   d?: string; // saved design id
+  o?: LineOptions;
 }
 
 export interface PricedLine {
   line: CartLine;
   product: Product;
-  unit: number;
+  unit: number; // price per piece incl. printing fee
+  fee: number; // printing fee per piece (0 without a design)
   total: number;
 }

@@ -1,63 +1,69 @@
-import { revalidatePath } from 'next/cache';
-import { isAdmin } from '@/lib/supabase/server';
-import { supabaseAdmin } from '@/lib/supabase/admin';
-import { ORDER_STATUSES } from '@/lib/orders';
+import Link from 'next/link';
+import { dashboardStats } from '@/lib/orders';
+import { getProducts } from '@/lib/catalog';
 
 export const dynamic = 'force-dynamic';
 
-async function setStatus(formData: FormData) {
-  'use server';
-  if (!(await isAdmin())) throw new Error('forbidden'); // re-checked: server actions are public endpoints
-  const id = String(formData.get('id') ?? '');
-  const status = String(formData.get('status') ?? '');
-  if (!/^[0-9a-f-]{36}$/i.test(id) || !(ORDER_STATUSES as readonly string[]).includes(status)) return;
-  await supabaseAdmin()?.from('orders').update({ status }).eq('id', id);
-  revalidatePath('/admin');
-}
+const money = (n: number, cur: string) => `${cur} ${new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n)}`;
 
-interface Row {
-  id: string; status: string; total: number; currency: string; email: string | null; phone: string | null; created_at: string;
-  shipping: { name?: string; address?: { line1?: string; city?: string; country?: string } } | null;
-  order_items: { name: string; sku: string | null; quantity: number; design_id: string | null }[];
-}
-
-export default async function Admin() {
-  const db = supabaseAdmin();
-  if (!db) return <div className="notice">Supabase is not configured (set NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY and SUPABASE_SERVICE_ROLE_KEY).</div>;
-  if (!(await isAdmin())) return <div className="notice error">Access denied. Sign in on the storefront with an account whose profile role is &quot;admin&quot;, then reload.</div>;
-
-  const { data } = await db
-    .from('orders')
-    .select('id,status,total,currency,email,phone,shipping,created_at,order_items(name,sku,quantity,design_id)')
-    .neq('status', 'pending')
-    .order('created_at', { ascending: false })
-    .limit(200);
-  const orders = (data ?? []) as unknown as Row[];
+export default async function Dashboard() {
+  let error = '';
+  let stats: Awaited<ReturnType<typeof dashboardStats>> | null = null;
+  try {
+    stats = await dashboardStats();
+  } catch (e) {
+    error = e instanceof Error ? e.message : 'Could not load orders';
+  }
+  const [en, ar] = await Promise.all([getProducts('en'), getProducts('ar')]);
+  const custom = [...en, ...ar].filter((p) => /^(ar\/)?custom\//.test(p.key)).length;
+  const max = Math.max(1, ...(stats?.last7.map((d) => d.revenue) ?? [1]));
 
   return (
     <>
-      <h1>Orders</h1>
-      <table className="admin-table">
-        <thead><tr><th>Order</th><th>Customer</th><th>Items</th><th>Total</th><th>Status</th></tr></thead>
-        <tbody>
-          {orders.map((o) => (
-            <tr key={o.id}>
-              <td>#{o.id.slice(0, 8)}<br /><span className="meta">{new Date(o.created_at).toLocaleString('en-GB')}</span></td>
-              <td>{o.email}<br />{o.phone}<br /><span className="meta">{o.shipping?.name} {o.shipping?.address?.line1} {o.shipping?.address?.city} {o.shipping?.address?.country}</span></td>
-              <td>{o.order_items.map((i, k) => <div key={k}>{i.name} × {i.quantity}{i.sku ? ` (${i.sku})` : ''}{i.design_id ? ` - design ${i.design_id.slice(0, 8)}` : ''}</div>)}</td>
-              <td>{o.currency} {Number(o.total).toFixed(2)}</td>
-              <td>
-                <form action={setStatus} className="inline-form">
-                  <input type="hidden" name="id" value={o.id} />
-                  <select name="status" defaultValue={o.status}>{ORDER_STATUSES.map((s) => <option key={s}>{s}</option>)}</select>
-                  <button className="btn" type="submit">Save</button>
-                </form>
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-      {orders.length === 0 ? <p>No paid orders yet.</p> : null}
+      <h1>Dashboard</h1>
+      {error ? <div className="adm-alert">Orders are unavailable: {error}</div> : null}
+
+      <section className="adm-cards" aria-label="Summary">
+        <div className="adm-card"><span>Orders</span><strong>{stats?.ordersTotal ?? '–'}</strong><small>{stats ? `${stats.ordersPaid} paid or fulfilled` : ''}</small></div>
+        <div className="adm-card"><span>Revenue</span><strong>{stats ? money(stats.revenue, stats.currency) : '–'}</strong><small>paid, in production, shipped, delivered</small></div>
+        <div className="adm-card"><span>To process</span><strong>{stats?.ordersPending ?? '–'}</strong><small>paid, not yet in production</small></div>
+        <div className="adm-card"><span>Products</span><strong>{en.length}</strong><small>English site · {ar.length} Arabic · {custom} added here</small></div>
+      </section>
+
+      <div className="adm-grid2">
+        <section className="adm-panel">
+          <div className="adm-panel-h"><h2>Website</h2><div className="adm-actions"><a className="adm-btn ghost" href="/" target="_blank" rel="noopener">Open ↗</a><a className="adm-btn ghost" href="/ar" target="_blank" rel="noopener">Arabic ↗</a></div></div>
+          <div className="adm-preview"><iframe src="/" title="Website preview" loading="lazy" /></div>
+          <p className="adm-muted">Live preview of the storefront home page.</p>
+        </section>
+
+        <section className="adm-panel">
+          <div className="adm-panel-h"><h2>Revenue – last 7 days</h2></div>
+          <div className="adm-bars" role="img" aria-label="Revenue for the last 7 days">
+            {(stats?.last7 ?? []).map((d) => (
+              <div key={d.day} className="adm-bar" title={`${d.day}: ${d.orders} orders, ${d.revenue.toFixed(2)}`}>
+                <i style={{ height: `${Math.max(3, (d.revenue / max) * 100)}%` }} />
+                <span>{d.day.slice(5)}</span>
+              </div>
+            ))}
+          </div>
+          <div className="adm-panel-h" style={{ marginTop: 18 }}><h2>Recent orders</h2><Link className="adm-link" href="/admin/orders">All orders →</Link></div>
+          {stats && stats.recent.length > 0 ? (
+            <table className="adm-table">
+              <tbody>
+                {stats.recent.map((o) => (
+                  <tr key={o.id}>
+                    <td>#{o.id.slice(0, 8)}</td>
+                    <td>{o.email ?? '–'}</td>
+                    <td>{money(o.total, o.currency)}</td>
+                    <td><span className={`adm-status s-${o.status}`}>{o.status}</span></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          ) : <p className="adm-muted">No orders yet.</p>}
+        </section>
+      </div>
     </>
   );
 }

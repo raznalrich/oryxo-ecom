@@ -123,7 +123,8 @@ create table if not exists public.order_items (
   quantity int not null check (quantity > 0),
   unit_price numeric(10,2) not null,
   line_total numeric(10,2) not null,
-  design_id uuid references public.designs (id) on delete set null
+  design_id uuid references public.designs (id) on delete set null,
+  options jsonb                                   -- designer options: {s, c, m, n, printing_fee}
 );
 create index if not exists order_items_order_idx on public.order_items (order_id);
 

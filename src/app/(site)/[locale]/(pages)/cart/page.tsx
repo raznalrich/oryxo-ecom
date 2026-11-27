@@ -31,6 +31,13 @@ export default async function Cart({ params, searchParams }: { params: { locale:
                   <td>
                     <Link href={href(l, `/customize/${p.product.slug}`)}>{p.product.name}</Link>
                     {p.line.d ? <div className="meta">{d.design} #{p.line.d.slice(0, 8)}</div> : null}
+                    {p.line.o ? (
+                      <div className="meta">
+                        {[p.line.o.s === 'embroidered' ? (l === 'ar' ? 'مطرّز' : 'Embroidered') : p.line.o.s === 'printed' ? (l === 'ar' ? 'مطبوع' : 'Printed') : '', p.line.o.c, p.line.o.m].filter(Boolean).join(' · ')}
+                        {p.fee > 0 ? ` · ${l === 'ar' ? 'الطباعة' : 'Printing'} ${money(p.fee, currency, l)}` : ''}
+                        {p.line.o.n ? <div>{p.line.o.n}</div> : null}
+                      </div>
+                    ) : null}
                   </td>
                   <td>{money(p.unit, currency, l)}</td>
                   <td>
