@@ -45,9 +45,6 @@ h1, h2, h3 { color: #1b344d; }
 .btn-dark.lg { padding: 18px 40px; font-size: 18px; border-radius: 12px; }
 
 /* ============ home ============ */
-.hp-hero { background: #eef9f8; text-align: center; padding: 56px 0 64px; }
-.hp-hero h1 { font-size: clamp(34px, 5.2vw, 56px); line-height: 1.15; color: #0a1d47; font-weight: 700; margin: 0 auto 16px; max-width: 14em; }
-.hp-hero p { color: #0a1d47; font-weight: 600; font-size: 16px; margin: 0 0 28px; }
 .hp-trust { background: #fff; border-block: 1px solid #ececec; }
 .hp-trust ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 8px; list-style: none; margin: 0 auto; padding-block: 14px; }
 .hp-trust li { display: flex; align-items: center; gap: 12px; padding: 4px 12px; border-inline-end: 1px solid #ececec; }
@@ -112,4 +109,24 @@ h1, h2, h3 { color: #1b344d; }
   .tiles { grid-template-columns: repeat(2, 1fr); }
   .hp-trust li { border: 0; }
   .mf-grid { grid-template-columns: 1fr; }
+}
+
+/* ============ home banner (desktop picture + separate mobile picture) ============ */
+.hp-banner { position: relative; background: #f1e9dc; overflow: hidden; }
+.hp-banner picture, .hp-banner img { display: block; width: 100%; }
+.hp-banner img { height: auto; }
+.hp-banner-copy { position: absolute; top: 50%; left: 52.6%; transform: translate(-50%, -50%); width: min(22%, 370px); text-align: center; text-shadow: 0 0 14px rgba(241,233,220,.95), 0 0 4px rgba(241,233,220,.9); }
+.hp-banner-copy h1 { font-size: clamp(20px, 2.2vw, 40px); white-space: nowrap; line-height: 1.12; color: #0a1d47; font-weight: 800; margin: 0 0 14px; letter-spacing: -.015em; }
+.hp-banner-copy p { color: #0a1d47; font-weight: 600; font-size: clamp(11px, 0.95vw, 16px); margin: 0 0 18px; }
+.hp-banner-copy .btn-dark.lg { padding: 14px 26px; font-size: 15px; text-shadow: none; }
+@media (max-width: 1100px) { .hp-banner-copy { width: min(26%, 300px); } .hp-banner-copy .btn-dark.lg { padding: 11px 18px; font-size: 13px; } }
+@media (max-width: 760px) {
+  .hp-banner { min-height: 640px; }
+  .hp-banner picture { position: absolute; inset: 0; }
+  .hp-banner img { height: 100%; object-fit: cover; object-position: center top; }
+  .hp-banner-copy { position: relative; inset: auto; transform: none; width: auto; margin: 0 16px; top: auto; left: auto; padding: 22px 18px 24px; transform: translateY(120px); background: rgba(255,255,255,.88); backdrop-filter: blur(4px); border-radius: 16px; }
+  .hp-banner { padding-bottom: 20px; }
+  .hp-banner-copy h1 { font-size: 30px; white-space: normal; }
+  .hp-banner-copy { text-shadow: none; }
+  .hp-banner-copy .btn-dark.lg { padding: 14px 22px; font-size: 15px; }
 }

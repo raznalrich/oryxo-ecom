@@ -11,6 +11,11 @@ assets/
         customize/                     pictures used in the customization editor
 ```
 
+Also in `assets/`:
+
+* `mainbanner.png` / `main-banner-mobile.png` - the home page banners (desktop / phone).
+* `brands/` - the logos of the home page "Customize world-leading brands" strip. Every image in this folder is shown, in file-name order (`01-...`, `02-...`); add, remove or rename files to change the strip. The file name (without the number) becomes the logo's alt text.
+
 * **image.png** (in the category folder itself) - the picture of that category on the home page. Any of .png/.jpg/.webp/.gif/.avif; it should be named `image`. If it is missing the old picture is used.
 * **images/** - PNG, JPG, WebP or GIF. Files are shown in alphabetical order, so name them `1-main.png`, `2-detail.png` ...
 * **customize/** - the editor views, in this order: `1-front`, `2-back`, `3-right`, `4-left` (extension .png/.jpg/.webp). Up to 4 files are used. If this folder is empty the editor falls back to the product's `images/`.

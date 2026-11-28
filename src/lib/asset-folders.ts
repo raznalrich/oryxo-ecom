@@ -30,7 +30,7 @@ export function categoryMeta(): Record<string, CategoryMeta> {
   return metaCache as Record<string, CategoryMeta>;
 }
 
-interface Index { at: number; exact: Map<string, ProductAssets>; loose: Map<string, ProductAssets>; banners: Map<string, string>; covers: Map<string, string> }
+interface Index { at: number; exact: Map<string, ProductAssets>; loose: Map<string, ProductAssets>; banners: Map<string, string>; covers: Map<string, string>; brands: string[] }
 let index: Index | null = null;
 
 function files(dir: string): string[] {
@@ -44,6 +44,7 @@ function scan(): Index {
   const loose = new Map<string, ProductAssets>();
   const banners = new Map<string, string>();
   const covers = new Map<string, string>();
+  const brands = files(path.join(ROOT(), 'brands')).map((f) => assetUrl('brands', f));
   for (const [slug, meta] of Object.entries(categoryMeta())) {
     const cdir = path.join(ROOT(), meta.folder);
     const b = files(path.join(cdir, 'banner'))[0];
@@ -64,7 +65,7 @@ function scan(): Index {
       if (!loose.has(norm(pf))) loose.set(norm(pf), a);
     }
   }
-  return { at: Date.now(), exact, loose, banners, covers };
+  return { at: Date.now(), exact, loose, banners, covers, brands };
 }
 
 function idx(): Index {
@@ -86,4 +87,12 @@ export function categoryBanner(slug: string): string | undefined {
 /** Home-page picture of a category (assets/<Category>/image.png), if the folder has one. */
 export function categoryImage(slug: string): string | undefined {
   return idx().covers.get(slug);
+}
+
+/** Logos for the home page "Customize world-leading brands" strip: every image in assets/brands/, in file-name order. */
+export function brandLogos(): { src: string; name: string }[] {
+  return idx().brands.map((src) => {
+    const file = decodeURIComponent(src.split('/').pop() ?? '').replace(/\.[^.]+$/, '');
+    return { src, name: file.replace(/^\d+[-_ ]*/, '').replace(/[-_]+/g, ' ').trim() };
+  });
 }
