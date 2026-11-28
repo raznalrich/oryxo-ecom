@@ -1,0 +1,122 @@
+{
+ "tshirts-polos": {
+  "folder": "Tshirt&polos",
+  "eyebrow": "Custom",
+  "title": "T-shirts & Polos",
+  "eyebrowAr": "مخصص",
+  "titleAr": "تيشيرتات وبولو",
+  "banner": "banner.webp"
+ },
+ "hoodies-jackets": {
+  "folder": "Hoodies&jackets",
+  "eyebrow": "Custom",
+  "title": "Hoodies & Jackets",
+  "eyebrowAr": "مخصص",
+  "titleAr": "هوديز وجاكيتات",
+  "banner": "banner.webp"
+ },
+ "jerseys-sportswear": {
+  "folder": "Jerseys&sportswear",
+  "eyebrow": "Custom",
+  "title": "Jerseys & Sportswear",
+  "eyebrowAr": "مخصص",
+  "titleAr": "قمصان وملابس رياضية",
+  "banner": "banner.png"
+ },
+ "uniforms-workwear": {
+  "folder": "Uniforms&workwear",
+  "eyebrow": "Custom",
+  "title": "Uniforms & Workwear",
+  "eyebrowAr": "مخصص",
+  "titleAr": "الزي الرسمي وملابس العمل",
+  "banner": "banner.png"
+ },
+ "caps-hats": {
+  "folder": "Caps&hats",
+  "eyebrow": "Custom",
+  "title": "Caps & Hats",
+  "eyebrowAr": "مخصص",
+  "titleAr": "القبعات والأغطية",
+  "banner": "banner.png"
+ },
+ "drinkware": {
+  "folder": "Bottles&mugs",
+  "eyebrow": "Custom",
+  "title": "Bottles & Mugs",
+  "eyebrowAr": "مخصص",
+  "titleAr": "زجاجات وأكواب",
+  "banner": "banner.png"
+ },
+ "bags-backpacks": {
+  "folder": "Bags&backpacks",
+  "eyebrow": "Custom",
+  "title": "Bags & Backpacks",
+  "eyebrowAr": "مخصص",
+  "titleAr": "حقائب وحقائب ظهر",
+  "banner": "banner.png"
+ },
+ "boxes-and-packaging": {
+  "folder": "Boxes&packaging",
+  "eyebrow": "Custom",
+  "title": "Boxes \n& Packaging",
+  "eyebrowAr": "مخصص",
+  "titleAr": "الصناديق والتغليف",
+  "banner": "banner.png"
+ },
+ "office-stationery": {
+  "folder": "Office&stationery",
+  "eyebrow": "Custom",
+  "title": "Office & Stationery",
+  "eyebrowAr": "مخصص",
+  "titleAr": "لوازم مكتبية وقرطاسية",
+  "banner": "banner.png"
+ },
+ "travel-tech": {
+  "folder": "Travel&tech",
+  "eyebrow": "Custom",
+  "title": "Tech & Travel Merch",
+  "eyebrowAr": "مخصص",
+  "titleAr": "السفر والتكنولوجيا",
+  "banner": "banner.png"
+ },
+ "paper-print-advertising": {
+  "folder": "Printing-materials",
+  "eyebrow": "Custom",
+  "title": "Printing Materials",
+  "eyebrowAr": "مخصص",
+  "titleAr": "مواد الطباعة",
+  "banner": "banner.png"
+ },
+ "home-wellness": {
+  "folder": "Home&wellness",
+  "eyebrow": "Custom",
+  "title": "Home & Wellness",
+  "eyebrowAr": "مخصص",
+  "titleAr": "المنزل والعافية",
+  "banner": "banner.png"
+ },
+ "corporate-gifting": {
+  "folder": "Corporate-gifting",
+  "eyebrow": "Custom",
+  "title": "Corporate Gifting",
+  "eyebrowAr": "مخصص",
+  "titleAr": "هدايا الشركات",
+  "banner": "banner.png"
+ },
+ "promotional-giveaways": {
+  "folder": "Promotional-giveaways",
+  "eyebrow": "Custom",
+  "title": "Promotional Giveaways",
+  "eyebrowAr": "مخصص",
+  "titleAr": "هدايا ترويجية",
+  "banner": "banner.png"
+ },
+ "eco-friendly": {
+  "folder": "Eco-friendly",
+  "eyebrow": "Custom",
+  "title": "Eco-Friendly Merch",
+  "eyebrowAr": "مخصص",
+  "titleAr": "صديق للبيئة",
+  "banner": "banner.png"
+ }
+}

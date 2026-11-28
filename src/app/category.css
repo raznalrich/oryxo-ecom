@@ -1,0 +1,56 @@
+/* Category (shop) pages: banner, trust strip, sidebar filters, grid of cards. */
+.cat-hero { position: relative; background: #e6f1f5; overflow: hidden; }
+.cat-hero img { display: block; width: 100%; height: auto; min-height: 220px; object-fit: cover; }
+.cat-hero-copy { position: absolute; inset-inline: 0; top: 7%; text-align: center; pointer-events: none; }
+.cat-hero h1 { margin: 0; color: #111; display: grid; gap: 0; line-height: 1.02; }
+.cat-hero h1 span { font-size: clamp(22px, 3.3vw, 46px); font-weight: 600; }
+.cat-hero h1 strong { font-size: clamp(32px, 5.6vw, 78px); font-weight: 800; letter-spacing: -.02em; text-shadow: 0 1px 14px rgba(255,255,255,.55); }
+.cat-hero i { display: block; width: clamp(60px, 7vw, 96px); height: 7px; margin: clamp(8px, 1.4vw, 18px) auto 0; border-radius: 99px; background: #1e8a8a; }
+
+.cat-wrap { max-width: 1400px; margin-inline: auto; padding: 28px 16px 40px; display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 28px; align-items: start; }
+.cat-side { display: grid; gap: 18px; position: sticky; top: 12px; }
+.side-box { background: #fff; border-radius: 10px; padding: 18px 16px; box-shadow: 0 1px 2px rgba(0,0,0,.05); }
+.side-box h2 { font-size: 18px; margin: 0 0 12px; color: #111; }
+.side-box ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.side-box li a { display: block; padding: 9px 12px; border-radius: 7px; text-decoration: none; color: #333; font-size: 15px; }
+.side-box li a:hover { background: #f3f4f6; }
+.side-box li a.on { background: #f1f1f1; font-weight: 700; color: #111; }
+.side-box details { margin-top: 4px; }
+.side-box summary { cursor: pointer; list-style: none; padding: 10px 12px; color: #1b7f3b; font-weight: 700; font-size: 14px; }
+.side-box summary::-webkit-details-marker { display: none; }
+.side-box summary .less { display: none; }
+.side-box details[open] summary .more { display: none; }
+.side-box details[open] summary .less { display: inline; }
+.swatches { display: grid; grid-template-columns: repeat(8, 1fr); gap: 10px 8px; }
+.sw { width: 100%; aspect-ratio: 1; max-width: 26px; border-radius: 50%; border: 1px solid rgba(0,0,0,.15); display: block; }
+.sw.on { box-shadow: 0 0 0 2px #fff, 0 0 0 3.5px #111; }
+
+.chips { list-style: none; margin: 0 0 18px; padding: 0; display: flex; flex-wrap: wrap; gap: 10px; }
+.chips a { display: inline-block; background: #fff; border: 1px solid #e4e6ea; border-radius: 7px; padding: 9px 16px; font-weight: 600; font-size: 14px; color: #222; text-decoration: none; box-shadow: 0 1px 2px rgba(0,0,0,.04); }
+.chips a:hover { border-color: #111; }
+.chips a.on { background: #111; color: #fff; border-color: #111; }
+.cat-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 16px; font-size: 14px; color: #444; }
+.cat-bar p { margin: 0; }
+.cat-bar a { color: #1b7f3b; }
+.sort select { font: inherit; font-size: 14px; font-weight: 600; padding: 8px 12px; border: 1px solid #dfe2e6; border-radius: 7px; background: #fff; }
+
+.pgrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; }
+.pc { position: relative; display: block; text-decoration: none; color: inherit; }
+.pc-img { display: grid; place-items: center; aspect-ratio: 1; border-radius: 8px; background: radial-gradient(circle at 50% 38%, #fafafa 0%, #eceded 100%); overflow: hidden; }
+.pc-img img { width: 88%; height: 88%; object-fit: contain; transition: transform .25s; mix-blend-mode: multiply; }
+.pc:hover .pc-img img { transform: scale(1.04); }
+.pc-badge { position: absolute; z-index: 1; top: 14px; inset-inline-start: 14px; background: #1b7f3b; color: #fff; font-size: 11px; font-weight: 700; letter-spacing: .04em; padding: 5px 10px; border-radius: 4px; }
+.pc-body { display: block; padding: 12px 4px 4px; }
+.pc-body h3 { margin: 0 0 4px; font-size: 16px; line-height: 1.3; color: #111; font-weight: 600; }
+.pc .price { font-weight: 700; color: #111; }
+.pc .price del { color: #8b9097; font-weight: 400; margin-inline-start: 8px; }
+
+@media (max-width: 1100px) { .pgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 860px) {
+  .cat-wrap { grid-template-columns: 1fr; }
+  .cat-side { position: static; grid-template-columns: 1fr 1fr; }
+  .cat-hero-copy { top: 4%; }
+}
+@media (max-width: 560px) { .pgrid { grid-template-columns: 1fr 1fr; gap: 12px; } .cat-side { grid-template-columns: 1fr; } .pc-body h3 { font-size: 14px; } }
+
+.pc-noimg { color: #9aa0a6; font-size: 13px; font-weight: 600; }

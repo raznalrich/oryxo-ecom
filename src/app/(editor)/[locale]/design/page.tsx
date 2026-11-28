@@ -27,7 +27,7 @@ export default async function DesignPage({ params, searchParams }: { params: { l
       sku={p.sku}
       basePrice={p.price}
       currency={p.currency}
-      viewImages={p.images.slice(0, 4).map(mediaUrl)}
+      viewImages={(p.customizeImages?.length ? p.customizeImages : p.images).slice(0, 4).map(mediaUrl)}
       colours={list(pick(p.attributes, ['color', 'colour', 'لون']))}
       materials={list(pick(p.attributes, ['material', 'مادة']))}
       homeHref={href(l, '/')}

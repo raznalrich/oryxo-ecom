@@ -4,6 +4,7 @@ import path from 'node:path';
 import type { Locale, Page, Post, Product, Term } from './types';
 import { supabaseAdmin } from './supabase/admin';
 import { listCustomProducts } from './product-store';
+import { productAssets } from './asset-folders';
 
 /**
  * Catalogue access with two interchangeable sources:
@@ -38,7 +39,9 @@ async function fetchAll<T = Record<string, unknown>>(table: string, locale?: Loc
 
 async function cached<T>(key: string, load: () => Promise<T> | T): Promise<T> {
   const hit = cache.get(key);
-  if (hit && (SOURCE === 'local' || Date.now() - hit.at < TTL_MS)) return hit.value as T;
+  // Local data never changes in production; in development refresh quickly so edited image folders show up.
+  const ttl = process.env.NODE_ENV === 'production' ? (SOURCE === 'local' ? Infinity : TTL_MS) : 8_000;
+  if (hit && Date.now() - hit.at < ttl) return hit.value as T;
   const value = await load();
   cache.set(key, { at: Date.now(), value });
   return value;
@@ -63,9 +66,14 @@ export const getProducts = (l: Locale) =>
     const base = SOURCE === 'local' ? readLocal<Product[]>(`products-${l}.json`) : (await fetchAll('products', l)).map(mapProduct);
     // Products added in the admin area (key custom/...) come first; de-duplicated when the Supabase catalogue already holds them.
     const extra = await listCustomProducts(l).catch(() => [] as Product[]);
-    if (extra.length === 0) return base;
     const keys = new Set(extra.map((x) => x.key));
-    return [...extra, ...base.filter((x) => !keys.has(x.key))];
+    const merged = extra.length === 0 ? base : [...extra, ...base.filter((x) => !keys.has(x.key))];
+    // Pictures from the assets/<Category>/products/<product>/{images,customize} folders take precedence.
+    return merged.map((p) => {
+      const a = productAssets(p.slug);
+      if (!a || (a.images.length === 0 && a.customize.length === 0)) return p;
+      return { ...p, images: a.images.length ? a.images : p.images, customizeImages: a.customize.length ? a.customize : undefined };
+    });
   });
 
 export const getPages = (l: Locale) =>

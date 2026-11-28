@@ -14,6 +14,8 @@ export interface Product {
   tags: string[];
   attributes: Record<string, string>;
   images: string[];
+  /** Pictures for the customization editor (front, back, right, left): from assets/<Category>/products/<product>/customize. */
+  customizeImages?: string[];
   seoTitle: string;
   seoDescription: string;
 }

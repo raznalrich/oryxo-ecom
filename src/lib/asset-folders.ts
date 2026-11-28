@@ -1,0 +1,79 @@
+import 'server-only';
+import fs from 'node:fs';
+import path from 'node:path';
+
+/**
+ * Image folders edited by hand (see assets/README.md):
+ *
+ *   assets/<Category>/banner/banner.*                                  category hero
+ *   assets/<Category>/products/<product>/images/*                      shop pictures (first = main)
+ *   assets/<Category>/products/<product>/customize/*                   customization editor views
+ *
+ * A product folder belongs to the product whose URL slug it matches (ignoring case and hyphens),
+ * e.g. "short-sleeve-T-shirt" -> /customize/short-sleeve-tshirt.
+ */
+export interface CategoryMeta { folder: string; eyebrow: string; title: string; eyebrowAr: string; titleAr: string; banner: string | null }
+export interface ProductAssets { images: string[]; customize: string[] }
+
+const ROOT = () => path.join(process.cwd(), 'assets');
+const IMG = /\.(png|jpe?g|webp|gif|avif)$/i;
+const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, '');
+const natural = (a: string, b: string) => a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' });
+
+export const assetUrl = (...parts: string[]) => '/assets/' + parts.map(encodeURIComponent).join('/');
+
+let metaCache: Record<string, CategoryMeta> | null = null;
+export function categoryMeta(): Record<string, CategoryMeta> {
+  if (!metaCache) {
+    try { metaCache = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'data', 'category-meta.json'), 'utf8')); } catch { metaCache = {}; }
+  }
+  return metaCache as Record<string, CategoryMeta>;
+}
+
+interface Index { at: number; exact: Map<string, ProductAssets>; loose: Map<string, ProductAssets>; banners: Map<string, string> }
+let index: Index | null = null;
+
+function files(dir: string): string[] {
+  try {
+    return fs.readdirSync(dir, { withFileTypes: true }).filter((e) => e.isFile() && IMG.test(e.name) && !e.name.startsWith('.')).map((e) => e.name).sort(natural);
+  } catch { return []; }
+}
+
+function scan(): Index {
+  const exact = new Map<string, ProductAssets>();
+  const loose = new Map<string, ProductAssets>();
+  const banners = new Map<string, string>();
+  for (const [slug, meta] of Object.entries(categoryMeta())) {
+    const cdir = path.join(ROOT(), meta.folder);
+    const b = files(path.join(cdir, 'banner'))[0];
+    if (b) banners.set(slug, assetUrl(meta.folder, 'banner', b));
+    let products: string[] = [];
+    try { products = fs.readdirSync(path.join(cdir, 'products'), { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => e.name); } catch { /* category folder missing */ }
+    for (const pf of products) {
+      const base = path.join(cdir, 'products', pf);
+      const a: ProductAssets = {
+        images: files(path.join(base, 'images')).map((f) => assetUrl(meta.folder, 'products', pf, 'images', f)),
+        customize: files(path.join(base, 'customize')).slice(0, 4).map((f) => assetUrl(meta.folder, 'products', pf, 'customize', f)),
+      };
+      exact.set(pf.toLowerCase(), a);
+      if (!loose.has(norm(pf))) loose.set(norm(pf), a);
+    }
+  }
+  return { at: Date.now(), exact, loose, banners };
+}
+
+function idx(): Index {
+  const ttl = process.env.NODE_ENV === 'production' ? 10 * 60_000 : 5_000; // edit files and refresh within seconds in development
+  if (!index || Date.now() - index.at > ttl) index = scan();
+  return index;
+}
+
+/** Pictures found in the folders for a product slug (exact slug first, then ignoring case and hyphens). */
+export function productAssets(slug: string): ProductAssets | undefined {
+  const i = idx();
+  return i.exact.get(slug.toLowerCase()) ?? i.loose.get(norm(slug));
+}
+
+export function categoryBanner(slug: string): string | undefined {
+  return idx().banners.get(slug);
+}

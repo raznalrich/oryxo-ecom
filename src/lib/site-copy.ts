@@ -59,16 +59,16 @@ export const copy = {
     { icon: 'mail', title: l('Email us', 'راسلنا'), sub: l(EMAIL, EMAIL), href: `mailto:${EMAIL}` },
   ],
   about: l(
-    'Merchlist helps businesses craft unique promotional merchandise that elevates brand visibility. From custom-branded goods to a wide selection of corporate gifts, we offer products that are sure to be favorites.',
-    'تساعد ميرشليست الشركات على ابتكار منتجات ترويجية فريدة ترفع حضور علامتها التجارية. من المنتجات المخصصة إلى مجموعة واسعة من هدايا الشركات، نقدم منتجات ستنال إعجاب الجميع.'
+    'oryxo helps businesses craft unique promotional merchandise that elevates brand visibility. From custom-branded goods to a wide selection of corporate gifts, we offer products that are sure to be favorites.',
+    'تساعد oryxo الشركات على ابتكار منتجات ترويجية فريدة ترفع حضور علامتها التجارية. من المنتجات المخصصة إلى مجموعة واسعة من هدايا الشركات، نقدم منتجات ستنال إعجاب الجميع.'
   ),
-  office: l('Merchlist FZ LLC, in5 Design, Dubai Design District, Dubai, UAE', 'ميرشليست FZ LLC، in5 Design، حي دبي للتصميم، دبي، الإمارات'),
+  office: l('oryxo FZ LLC, in5 Design, Dubai Design District, Dubai, UAE', 'oryxo FZ LLC، in5 Design، حي دبي للتصميم، دبي، الإمارات'),
   officeLabel: l('Office:', 'المكتب:'),
   officeMap: 'https://maps.app.goo.gl/QyvF7eM8k1R1Bi4m7',
-  factory: l('Merchlist, Ajman Industrial Area Ajman, UAE', 'ميرشليست، المنطقة الصناعية، عجمان، الإمارات'),
+  factory: l('oryxo, Ajman Industrial Area Ajman, UAE', 'oryxo، المنطقة الصناعية، عجمان، الإمارات'),
   factoryLabel: l('Factory:', 'المصنع:'),
   factoryMap: 'https://maps.app.goo.gl/wt5TZzXLtS2Ck4xi9',
-  rights: l('© Merchlist FZ LLC 2026', '© ميرشليست FZ LLC 2026'),
+  rights: l('© oryxo FZ LLC 2026', '© oryxo FZ LLC 2026'),
 };
 
 /** Category chips under the header. slug -> product category. */
@@ -177,7 +177,45 @@ export const FOOTER_COLUMNS: { title: L; links: [L, string][] }[] = [
       [l('Eco-friendly', 'صديقة للبيئة'), '/product-category/eco-friendly'],
       [l('Home & Wellness', 'المنزل والصحة'), '/product-category/home-wellness'],
       [l('Promotional Giveaways', 'هدايا ترويجية'), '/product-category/promotional-giveaways'],
-      [l('Merchlist Calendar', 'تقويم ميرشليست'), '/merchlist-calendar'],
+      [l('oryxo Calendar', 'تقويم oryxo'), '/merchlist-calendar'],
     ],
   },
 ];
+
+/** Category (shop) page copy. */
+export const catCopy = {
+  merchandise: l('Merchandise', 'المنتجات'),
+  showAll: l('Show All +', 'عرض الكل +'),
+  showLess: l('Show less −', 'عرض أقل −'),
+  color: l('Color', 'اللون'),
+  products: l('products', 'منتج'),
+  sort: l('Sort by', 'ترتيب حسب'),
+  sortBest: l('Bestsellers', 'الأكثر مبيعاً'),
+  sortNew: l('Newest', 'الأحدث'),
+  sortPriceAsc: l('Price: low to high', 'السعر: من الأقل إلى الأعلى'),
+  sortPriceDesc: l('Price: high to low', 'السعر: من الأعلى إلى الأقل'),
+  sortName: l('Name: A to Z', 'الاسم: أ إلى ي'),
+  bestSeller: l('BEST SELLER', 'الأكثر مبيعاً'),
+  clear: l('Clear filters', 'مسح التصفية'),
+  empty: l('No products match these filters.', 'لا توجد منتجات تطابق هذه التصفية.'),
+};
+
+/** Five-item trust bar used on category pages. */
+export const categoryTrust = [
+  ...copy.trust,
+  { icon: 'smile', title: l('Worry Free', 'بدون قلق'), sub: l('Instant 24/7 support', 'دعم فوري على مدار الساعة') },
+];
+
+/** Product page copy. */
+export const prodCopy = {
+  allMerch: l('All Merchandise', 'كل المنتجات'),
+  reviews: l('2k+ reviews', 'أكثر من 2000 تقييم'),
+  promoPill: l('10% OFF | MERCH10', 'خصم 10% | MERCH10'),
+  highlights: l('Highlights', 'أبرز المزايا'),
+  description: l('Description', 'الوصف'),
+  specs: l('Specifications', 'المواصفات'),
+  customizeNow: l('CUSTOMIZE NOW', 'خصّص الآن'),
+  whatsappText: l('Hi, I need to inquire about:', 'مرحباً، أود الاستفسار عن:'),
+  buyPlain: l('Or add it to the cart without customization', 'أو أضفه إلى السلة بدون تخصيص'),
+  gallery: l('Product pictures', 'صور المنتج'),
+};

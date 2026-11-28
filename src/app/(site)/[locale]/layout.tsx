@@ -2,6 +2,8 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import '../../globals.css';
 import '../../home.css';
+import '../../category.css';
+import '../../product.css';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import { LOCALES, dirOf, isLocale, t } from '@/lib/i18n';

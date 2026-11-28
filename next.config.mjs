@@ -4,7 +4,7 @@ const nextConfig = {
   poweredByHeader: false,
   // Local-data mode reads ./data at runtime; make sure Vercel ships it with the functions.
   experimental: {
-    outputFileTracingIncludes: { '/**': ['./data/**/*'] },
+    outputFileTracingIncludes: { '/**': ['./data/**/*', './assets/**/*'] },
     serverActions: { bodySizeLimit: '24mb' }, // four product images per upload (Vercel itself caps request bodies at ~4.5 MB)
   },
   async headers() {

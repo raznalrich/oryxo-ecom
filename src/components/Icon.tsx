@@ -1,6 +1,6 @@
 import type { SVGProps } from 'react';
 
-export type IconName = 'search' | 'cart' | 'user' | 'pin' | 'phone' | 'whatsapp' | 'calendar' | 'mail' | 'gift' | 'percent' | 'truck' | 'google' | 'sparkle' | 'menu';
+export type IconName = 'search' | 'cart' | 'user' | 'pin' | 'phone' | 'whatsapp' | 'calendar' | 'mail' | 'gift' | 'percent' | 'truck' | 'google' | 'sparkle' | 'menu' | 'smile';
 
 /** Small stroke icons (24x24). Decorative: aria-hidden. */
 export default function Icon({ name, size = 20, ...rest }: { name: IconName; size?: number } & SVGProps<SVGSVGElement>) {
@@ -18,6 +18,7 @@ export default function Icon({ name, size = 20, ...rest }: { name: IconName; siz
     case 'percent': return <svg {...common}><circle cx="12" cy="12" r="9" /><path d="M9 15l6-6" /><circle cx="9.5" cy="9.5" r="1" /><circle cx="14.5" cy="14.5" r="1" /></svg>;
     case 'truck': return <svg {...common}><path d="M2 6h11v10H2zM13 9h4l3 3v4h-7z" /><circle cx="7" cy="18" r="2" /><circle cx="17" cy="18" r="2" /></svg>;
     case 'sparkle': return <svg {...common}><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3zM19 16l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7.7-2z" /></svg>;
+    case 'smile': return <svg {...common}><circle cx="12" cy="12" r="9" /><path d="M8 14.5c1.2 1.6 2.4 2.3 4 2.3s2.8-.7 4-2.3" /><path d="M9 10h.01M15 10h.01" strokeWidth="2.6" /></svg>;
     case 'menu': return <svg {...common}><path d="M4 6h16M4 12h16M4 18h16" /></svg>;
     case 'google':
       return (
