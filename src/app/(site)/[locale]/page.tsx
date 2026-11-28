@@ -4,9 +4,10 @@ import type { Metadata } from 'next';
 import { href, isLocale } from '@/lib/i18n';
 import { BRAND_LOGOS, TILES, TRUSTED_LOGOS, copy } from '@/lib/site-copy';
 import { mediaUrl } from '@/lib/media';
+import { categoryImage } from '@/lib/asset-folders';
 import Icon, { type IconName } from '@/components/Icon';
 
-export const revalidate = 3600;
+export const revalidate = 60;
 
 export function generateMetadata({ params }: { params: { locale: string } }): Metadata {
   const ar = params.locale === 'ar';
@@ -49,7 +50,7 @@ export default function Home({ params }: { params: { locale: string } }) {
           {TILES.map((t) => (
             <li key={t.slug} style={{ background: t.bg }}>
               <Link className="tile-link" href={href(l, `/product-category/${t.slug}`)} aria-label={t.label[l]}>
-                <span className="tile-img"><img src={mediaUrl(t.img)} alt="" loading="lazy" width={300} height={300} /></span>
+                <span className="tile-img"><img src={mediaUrl(categoryImage(t.slug) ?? t.img)} alt="" loading="lazy" width={300} height={300} /></span>
                 <span className="tile-label">{t.label[l]}</span>
               </Link>
               <Link className="btn-dark xs" href={href(l, `/product-category/${t.slug}`)} tabIndex={-1} aria-hidden="true">{copy.customize[l].toUpperCase()}</Link>

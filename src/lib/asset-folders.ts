@@ -30,7 +30,7 @@ export function categoryMeta(): Record<string, CategoryMeta> {
   return metaCache as Record<string, CategoryMeta>;
 }
 
-interface Index { at: number; exact: Map<string, ProductAssets>; loose: Map<string, ProductAssets>; banners: Map<string, string> }
+interface Index { at: number; exact: Map<string, ProductAssets>; loose: Map<string, ProductAssets>; banners: Map<string, string>; covers: Map<string, string> }
 let index: Index | null = null;
 
 function files(dir: string): string[] {
@@ -43,10 +43,15 @@ function scan(): Index {
   const exact = new Map<string, ProductAssets>();
   const loose = new Map<string, ProductAssets>();
   const banners = new Map<string, string>();
+  const covers = new Map<string, string>();
   for (const [slug, meta] of Object.entries(categoryMeta())) {
     const cdir = path.join(ROOT(), meta.folder);
     const b = files(path.join(cdir, 'banner'))[0];
     if (b) banners.set(slug, assetUrl(meta.folder, 'banner', b));
+    // The category picture used on the home page: assets/<Category>/image.* (else the first image in the folder itself).
+    const inRoot = files(cdir);
+    const cover = inRoot.find((f) => /^image\./i.test(f)) ?? inRoot[0];
+    if (cover) covers.set(slug, assetUrl(meta.folder, cover));
     let products: string[] = [];
     try { products = fs.readdirSync(path.join(cdir, 'products'), { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => e.name); } catch { /* category folder missing */ }
     for (const pf of products) {
@@ -59,7 +64,7 @@ function scan(): Index {
       if (!loose.has(norm(pf))) loose.set(norm(pf), a);
     }
   }
-  return { at: Date.now(), exact, loose, banners };
+  return { at: Date.now(), exact, loose, banners, covers };
 }
 
 function idx(): Index {
@@ -76,4 +81,9 @@ export function productAssets(slug: string): ProductAssets | undefined {
 
 export function categoryBanner(slug: string): string | undefined {
   return idx().banners.get(slug);
+}
+
+/** Home-page picture of a category (assets/<Category>/image.png), if the folder has one. */
+export function categoryImage(slug: string): string | undefined {
+  return idx().covers.get(slug);
 }
