@@ -11,7 +11,8 @@ export const PHONE = { href: 'tel:+97180063724', label: '800 MERCH' };
 export const WHATSAPP = 'https://wa.me/971582242212';
 export const MEETING = 'https://calendly.com/merchlist/15min';
 export const EMAIL = 'team@themerchlist.com';
-export const TRACK_URL = 'https://themerchlist.com/track-your-order/';
+/** Our own order tracking page (path; prefix with the locale via href()). */
+export const TRACK_PATH = '/track-order';
 export const SOCIALS = [
   { name: 'Instagram', href: 'https://www.instagram.com/themerchlist/' },
   { name: 'LinkedIn', href: 'https://www.linkedin.com/company/merchlist/' },
@@ -125,6 +126,7 @@ export const FOOTER_COLUMNS: { title: L; links: [L, string][] }[] = [
     links: [
       [l('About Us', 'من نحن'), '/about-us'],
       [l('Contact Us', 'تواصل معنا'), '/contact'],
+      [l('Track Your Order', 'تتبع طلبك'), '/track-order'],
       [l('Size Chart', 'جدول المقاسات'), '/size-chart'],
       [l('Printing Methods', 'طرق الطباعة'), '/printing-methods'],
       [l('Privacy Policy', 'سياسة الخصوصية'), '/privacy-policy'],

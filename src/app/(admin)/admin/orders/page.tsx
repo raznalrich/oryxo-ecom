@@ -1,4 +1,6 @@
+import Link from 'next/link';
 import { listOrders, ORDER_STATUSES } from '@/lib/orders';
+import { STATUS_LABEL } from '@/lib/tracking-copy';
 import { setStatusAction } from '../actions';
 
 export const dynamic = 'force-dynamic';
@@ -20,14 +22,13 @@ export default async function Orders() {
       {orders.length === 0 && !error ? <p className="adm-muted">No paid orders yet.</p> : null}
       {orders.length > 0 && (
         <table className="adm-table">
-          <thead><tr><th>Order</th><th>Customer</th><th>Items</th><th>Total</th><th>Status</th><th>Design PDF</th></tr></thead>
+          <thead><tr><th>Order</th><th>Customer</th><th>Items</th><th>Total</th><th>Status</th><th>Design</th></tr></thead>
           <tbody>
             {orders.map((o) => {
-              const hasDesign = o.order_items.some((i) => i.design_id);
               const a = o.shipping?.address;
               return (
                 <tr key={o.id}>
-                  <td>#{o.id.slice(0, 8)}<br /><span className="adm-muted">{new Date(o.created_at).toLocaleString('en-GB')}</span></td>
+                  <td><Link className="adm-link" href={`/admin/orders/${o.id}`}>#{o.id.slice(0, 8)}</Link><br /><span className="adm-muted">{new Date(o.created_at).toLocaleString('en-GB')}</span></td>
                   <td>{o.email ?? '–'}{o.phone ? <><br />{o.phone}</> : null}<br /><span className="adm-muted">{[o.shipping?.name, a?.line1, a?.city, a?.country].filter(Boolean).join(', ')}</span></td>
                   <td>
                     {o.order_items.map((i, k) => (
@@ -42,11 +43,24 @@ export default async function Orders() {
                   <td>
                     <form action={setStatusAction} className="adm-inline">
                       <input type="hidden" name="id" value={o.id} />
-                      <select name="status" defaultValue={o.status}>{ORDER_STATUSES.map((s) => <option key={s}>{s}</option>)}</select>
+                      <select name="status" defaultValue={o.status}>{ORDER_STATUSES.map((s) => <option key={s} value={s}>{STATUS_LABEL[s]?.en ?? s}</option>)}</select>
                       <button className="adm-btn sm" type="submit">Save</button>
                     </form>
+                    <div style={{ marginTop: 6 }}>
+                      <Link className="adm-btn sm ghost" href={`/admin/orders/${o.id}`}>Update tracking</Link>
+                      {o.tracking?.location ? <div className="adm-muted">📍 {o.tracking.location}</div> : null}
+                    </div>
                   </td>
-                  <td>{hasDesign ? <a className="adm-btn sm dark" href={`/admin/orders/${o.id}/pdf`}>Download PDF</a> : <span className="adm-muted">no design</span>}</td>
+                  <td>
+                    {o.order_items.some((i) => i.design_id)
+                      ? o.order_items.map((i, k) => (i.design_id ? (
+                        <div key={k} className="adm-item">
+                          <Link className="adm-btn sm dark" href={`/admin/orders/${o.id}/design/${k}`}>Download design</Link>
+                          {o.order_items.filter((x) => x.design_id).length > 1 ? <div className="adm-muted">{i.name}</div> : null}
+                        </div>
+                      ) : null))
+                      : <span className="adm-muted">no design</span>}
+                  </td>
                 </tr>
               );
             })}

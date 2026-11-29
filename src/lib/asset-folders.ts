@@ -33,6 +33,18 @@ export function categoryMeta(): Record<string, CategoryMeta> {
 interface Index { at: number; exact: Map<string, ProductAssets>; loose: Map<string, ProductAssets>; banners: Map<string, string>; covers: Map<string, string>; brands: string[] }
 let index: Index | null = null;
 
+/**
+ * Editor views must be in the order front, back, right, left (see VIEW_LABELS). Files named after a side
+ * ("front.png", "back.png", "rightside.png", "left-side.jpg", ...) go to that slot; other names keep file-name order after them.
+ */
+const VIEW_ORDER = ['front', 'back', 'right', 'left'];
+const viewRank = (f: string) => {
+  const name = f.toLowerCase();
+  const i = VIEW_ORDER.findIndex((v) => name.includes(v));
+  return i === -1 ? VIEW_ORDER.length : i;
+};
+const byView = (a: string, b: string) => viewRank(a) - viewRank(b) || natural(a, b);
+
 function files(dir: string): string[] {
   try {
     return fs.readdirSync(dir, { withFileTypes: true }).filter((e) => e.isFile() && IMG.test(e.name) && !e.name.startsWith('.')).map((e) => e.name).sort(natural);
@@ -59,7 +71,7 @@ function scan(): Index {
       const base = path.join(cdir, 'products', pf);
       const a: ProductAssets = {
         images: files(path.join(base, 'images')).map((f) => assetUrl(meta.folder, 'products', pf, 'images', f)),
-        customize: files(path.join(base, 'customize')).slice(0, 4).map((f) => assetUrl(meta.folder, 'products', pf, 'customize', f)),
+        customize: files(path.join(base, 'customize')).sort(byView).slice(0, 4).map((f) => assetUrl(meta.folder, 'products', pf, 'customize', f)),
       };
       exact.set(pf.toLowerCase(), a);
       if (!loose.has(norm(pf))) loose.set(norm(pf), a);

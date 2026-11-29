@@ -5,10 +5,17 @@ import { randomUUID } from 'node:crypto';
 import type { PricedLine } from './types';
 import { supabaseAdmin } from './supabase/admin';
 
-export const ORDER_STATUSES = ['pending', 'paid', 'in_production', 'shipped', 'delivered', 'cancelled', 'refunded'] as const;
+export const ORDER_STATUSES = ['pending', 'paid', 'in_production', 'shipped', 'out_for_delivery', 'delivered', 'cancelled', 'refunded'] as const;
 export type OrderStatus = (typeof ORDER_STATUSES)[number];
 /** Statuses that count as revenue. */
-export const REVENUE_STATUSES: OrderStatus[] = ['paid', 'in_production', 'shipped', 'delivered'];
+export const REVENUE_STATUSES: OrderStatus[] = ['paid', 'in_production', 'shipped', 'out_for_delivery', 'delivered'];
+
+/** One entry of the delivery history shown to the customer on the tracking page. */
+export interface TrackingEvent { at: string; status: OrderStatus; location?: string; note?: string }
+/** Delivery tracking, stored in orders.tracking (jsonb). */
+export interface Tracking {
+  carrier?: string; number?: string; url?: string; location?: string; eta?: string; events: TrackingEvent[];
+}
 
 export interface OrderItemRow {
   product_key: string;
@@ -32,6 +39,7 @@ export interface OrderRow {
   shipping: { name?: string; address?: { line1?: string; line2?: string; city?: string; state?: string; postal_code?: string; country?: string } } | null;
   created_at: string;
   paid_at: string | null;
+  tracking: Tracking | null;
   order_items: OrderItemRow[];
 }
 
@@ -62,6 +70,7 @@ function writeLocal(rows: OrderRow[]) {
 const num = (v: unknown) => Number(v ?? 0);
 const normaliseOrder = (o: OrderRow): OrderRow => ({
   ...o, subtotal: num(o.subtotal), total: num(o.total),
+  tracking: o.tracking ? { ...o.tracking, events: Array.isArray(o.tracking.events) ? o.tracking.events : [] } : null,
   order_items: (o.order_items ?? []).map((i) => ({ ...i, unit_price: num(i.unit_price), line_total: num(i.line_total), quantity: num(i.quantity) })),
 });
 
@@ -75,7 +84,7 @@ export async function createPendingOrder(opts: { lines: PricedLine[]; subtotal: 
   if (storeMode() === 'local') {
     const id = randomUUID();
     const rows = readLocal();
-    rows.push({ id, status: 'pending', email: opts.email ?? null, phone: null, subtotal: opts.subtotal, total: opts.subtotal, currency: opts.currency, locale: opts.locale, shipping: null, created_at: new Date().toISOString(), paid_at: null, order_items: items });
+    rows.push({ id, status: 'pending', email: opts.email ?? null, phone: null, subtotal: opts.subtotal, total: opts.subtotal, currency: opts.currency, locale: opts.locale, shipping: null, created_at: new Date().toISOString(), paid_at: null, tracking: null, order_items: items });
     writeLocal(rows);
     return id;
   }
@@ -110,6 +119,10 @@ export async function markOrderPaid(orderId: string, d: PaidDetails): Promise<vo
   if (error) throw new Error(error.message);
 }
 
+const ORDER_COLUMNS = 'id,status,email,phone,subtotal,total,currency,locale,shipping,created_at,paid_at,tracking,order_items(product_key,name,sku,quantity,unit_price,line_total,design_id,options)';
+const MISSING_TRACKING = 'The orders.tracking column is missing: run supabase/migrations/0003_order_tracking.sql in the Supabase SQL editor.';
+const dbError = (m: string) => new Error(/tracking|out_for_delivery|status_check/.test(m) ? MISSING_TRACKING : m);
+
 export async function listOrders(limit = 200): Promise<OrderRow[]> {
   if (storeMode() === 'local') {
     return readLocal().filter((o) => o.status !== 'pending').sort((a, b) => b.created_at.localeCompare(a.created_at)).slice(0, limit).map(normaliseOrder);
@@ -118,9 +131,9 @@ export async function listOrders(limit = 200): Promise<OrderRow[]> {
   if (!db) return [];
   const { data, error } = await db
     .from('orders')
-    .select('id,status,email,phone,subtotal,total,currency,locale,shipping,created_at,paid_at,order_items(product_key,name,sku,quantity,unit_price,line_total,design_id,options)')
+    .select(ORDER_COLUMNS)
     .neq('status', 'pending').order('created_at', { ascending: false }).limit(limit);
-  if (error) throw new Error(error.message);
+  if (error) throw dbError(error.message);
   return ((data ?? []) as unknown as OrderRow[]).map(normaliseOrder);
 }
 
@@ -132,22 +145,103 @@ export async function getOrder(id: string): Promise<OrderRow | null> {
   }
   const db = supabaseAdmin();
   if (!db) return null;
-  const { data } = await db
+  const { data, error } = await db
     .from('orders')
-    .select('id,status,email,phone,subtotal,total,currency,locale,shipping,created_at,paid_at,order_items(product_key,name,sku,quantity,unit_price,line_total,design_id,options)')
+    .select(ORDER_COLUMNS)
     .eq('id', id).maybeSingle();
+  if (error) throw dbError(error.message);
   return data ? normaliseOrder(data as unknown as OrderRow) : null;
 }
 
-export async function setOrderStatus(id: string, status: OrderStatus): Promise<void> {
-  if (!/^[0-9a-f-]{36}$/i.test(id) || !ORDER_STATUSES.includes(status)) return;
+/** Applies a change to one order (local file or Supabase). `fn` returns the fields to change, or null for none. */
+async function patchOrder(id: string, fn: (o: OrderRow) => Partial<Pick<OrderRow, 'status' | 'tracking'>> | null): Promise<void> {
+  if (!/^[0-9a-f-]{36}$/i.test(id)) return;
   if (storeMode() === 'local') {
     const rows = readLocal();
     const o = rows.find((x) => x.id === id);
-    if (o) { o.status = status; writeLocal(rows); }
+    if (!o) return;
+    const p = fn(normaliseOrder(o));
+    if (p) { Object.assign(o, p); writeLocal(rows); }
     return;
   }
-  await supabaseAdmin()?.from('orders').update({ status }).eq('id', id);
+  const db = supabaseAdmin();
+  const o = db ? await getOrder(id) : null;
+  if (!db || !o) return;
+  const p = fn(o);
+  if (!p) return;
+  const { error } = await db.from('orders').update(p).eq('id', id);
+  if (error) throw dbError(error.message);
+}
+
+const emptyTracking = (): Tracking => ({ events: [] });
+
+/** Changes the status; a real change is also added to the customer-visible delivery history. */
+export async function setOrderStatus(id: string, status: OrderStatus): Promise<void> {
+  if (!ORDER_STATUSES.includes(status)) return;
+  await patchOrder(id, (o) => {
+    if (o.status === status) return null;
+    const t = o.tracking ?? emptyTracking();
+    return { status, tracking: { ...t, events: [...t.events, { at: new Date().toISOString(), status, location: t.location || undefined }] } };
+  });
+}
+
+export interface TrackingUpdate {
+  status: OrderStatus; location: string; note: string; carrier: string; number: string; url: string; eta: string;
+}
+
+/**
+ * Saves the shipment details (carrier, tracking number/link, ETA, current location) and, when the status or the
+ * location changed or a note was written, adds an entry to the delivery history.
+ */
+export async function updateTracking(id: string, u: TrackingUpdate): Promise<void> {
+  if (!ORDER_STATUSES.includes(u.status)) return;
+  await patchOrder(id, (o) => {
+    const t = o.tracking ?? emptyTracking();
+    const next: Tracking = {
+      ...t, carrier: u.carrier || undefined, number: u.number || undefined, url: u.url || undefined, eta: u.eta || undefined, location: u.location || undefined,
+    };
+    if (u.status !== o.status || (u.location && u.location !== t.location) || u.note) {
+      next.events = [...t.events, { at: new Date().toISOString(), status: u.status, location: u.location || undefined, note: u.note || undefined }];
+    }
+    return { status: u.status, tracking: next };
+  });
+}
+
+/** Removes one entry from the delivery history (e.g. one added by mistake). */
+export async function removeTrackingEvent(id: string, index: number): Promise<void> {
+  await patchOrder(id, (o) => {
+    const t = o.tracking;
+    if (!t || !Number.isInteger(index) || index < 0 || index >= t.events.length) return null;
+    return { tracking: { ...t, events: t.events.filter((_, k) => k !== index) } };
+  });
+}
+
+/** The order number customers see: the first 8 characters of the id. */
+export const orderNumber = (id: string) => id.slice(0, 8).toUpperCase();
+
+/**
+ * Finds a (non-pending) order for the public tracking page. `ref` is the order number (8+ hex characters of the id,
+ * with or without "#" and dashes) and must belong to `email`: both are required so order numbers alone reveal nothing.
+ */
+export async function findOrderForTracking(ref: string, email: string): Promise<OrderRow | null> {
+  const hex = ref.toLowerCase().replace(/[#\s-]/g, '');
+  const mail = email.trim().toLowerCase();
+  if (!/^[0-9a-f]{8,32}$/.test(hex) || !mail.includes('@')) return null;
+  const match = (o: OrderRow) =>
+    o.status !== 'pending' && o.id.replace(/-/g, '').toLowerCase().startsWith(hex) && (o.email ?? '').trim().toLowerCase() === mail;
+  if (storeMode() === 'local') {
+    const o = readLocal().find(match);
+    return o ? normaliseOrder(o) : null;
+  }
+  const db = supabaseAdmin();
+  if (!db) return null;
+  // uuid columns cannot be prefix-matched with LIKE through the API, but they can be range-compared.
+  const uuid = (h: string) => `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`;
+  const { data, error } = await db.from('orders').select(ORDER_COLUMNS)
+    .gte('id', uuid(hex.padEnd(32, '0'))).lte('id', uuid(hex.padEnd(32, 'f'))).neq('status', 'pending').limit(50);
+  if (error) throw dbError(error.message);
+  const o = ((data ?? []) as unknown as OrderRow[]).find(match);
+  return o ? normaliseOrder(o) : null;
 }
 
 export interface Stats {

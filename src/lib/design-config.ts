@@ -16,6 +16,11 @@ export const DESIGN_STYLES: DesignStyle[] = ['printed', 'embroidered'];
 export const PRINTING_FEES: Record<DesignStyle, number> = { printed: 10, embroidered: 10 };
 export const printingFee = (s: string | undefined): number => (s === 'embroidered' ? PRINTING_FEES.embroidered : PRINTING_FEES.printed);
 
+/** The design stage is a square canvas of STAGE x STAGE px; the mockup is fitted inside it (object-fit: contain). */
+export const STAGE = 640;
+/** Printable area as fractions of the stage (keep in sync with `.dz-area { inset: 22% 26% }` in designer.css). */
+export const PRINT_AREA = { left: 0.26, top: 0.22, width: 0.48, height: 0.56 } as const;
+
 /** Names of the views shown in the right-hand rail (same order as the original designer). */
 export const VIEW_LABELS: Record<Locale, string[]> = {
   en: ['Front Side', 'Back Side', 'Right', 'Left'],

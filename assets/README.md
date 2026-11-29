@@ -18,8 +18,16 @@ Also in `assets/`:
 
 * **image.png** (in the category folder itself) - the picture of that category on the home page. Any of .png/.jpg/.webp/.gif/.avif; it should be named `image`. If it is missing the old picture is used.
 * **images/** - PNG, JPG, WebP or GIF. Files are shown in alphabetical order, so name them `1-main.png`, `2-detail.png` ...
-* **customize/** - the editor views, in this order: `1-front`, `2-back`, `3-right`, `4-left` (extension .png/.jpg/.webp). Up to 4 files are used. If this folder is empty the editor falls back to the product's `images/`.
+* **customize/** - the editor views: front, back, right, left. Files whose name contains `front`, `back`, `right` or `left` (e.g. `front.png`, `rightside.png`, `1-front.jpg`) are put in that order automatically; other names follow in file-name order. Up to 4 files are used (.png/.jpg/.webp). If this folder is empty the editor falls back to the product's `images/`.
 * The product folder name must equal the product's URL slug (`/customize/<slug>`), case-insensitive. A folder whose name matches no product is ignored.
 * Category folder names are listed in `web/data/category-meta.json` (`folder`). The category title and Arabic title shown over the banner are there too.
 * Changes show up within ~10 seconds in development (`npm run dev`); in production redeploy after changing files.
 * Never put anything private here: every file in `assets/` is publicly downloadable at `/assets/...`.
+
+### Generated apparel mockups
+
+`npm run mockups` draws simple white front/back/right/left mockups (original vector drawings, transparent PNG) into the
+empty `customize/` folders of the apparel categories (T-shirts & polos, hoodies & jackets, jerseys & sportswear,
+uniforms & workwear, caps & hats). Folders made this way contain a `.generated` file. To use real photos instead,
+replace the PNGs and delete `.generated`; folders without that file are never touched by the script.
+`npm run mockups -- --force` redraws all generated folders (e.g. after changing the drawings in `scripts/generate-mockups.mjs`).

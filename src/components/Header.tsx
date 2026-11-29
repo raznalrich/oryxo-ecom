@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import type { Locale } from '@/lib/types';
 import { href, t } from '@/lib/i18n';
-import { CHIPS, PHONE, TRACK_URL, copy } from '@/lib/site-copy';
+import { CHIPS, PHONE, TRACK_PATH, copy } from '@/lib/site-copy';
 import CartBadge from './CartBadge';
 import Icon from './Icon';
 
@@ -21,7 +21,7 @@ export default function Header({ l }: { l: Locale }) {
             <span aria-hidden="true">🎉</span>
           </p>
           <div className="mh-top-right">
-            <a className="mh-track" href={TRACK_URL} rel="noopener"><Icon name="pin" size={16} /> {copy.track[l]}</a>
+            <Link className="mh-track" href={href(l, TRACK_PATH)}><Icon name="pin" size={16} /> {copy.track[l]}</Link>
             <a className="pill mh-phone" href={PHONE.href} dir="ltr"><Icon name="phone" size={15} /> {PHONE.label}</a>
           </div>
         </div>

@@ -1,0 +1,43 @@
+/* Public "Track your order" page */
+.trk-intro { color: #555; max-width: 640px; margin: 0 0 20px; }
+.trk { max-width: 860px; margin-bottom: 60px; }
+.trk-form { display: grid; grid-template-columns: 1fr 1.4fr auto; gap: 12px; align-items: end; background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 18px; }
+.trk-form label { display: grid; gap: 6px; font-size: 14px; font-weight: 600; }
+.trk-form input { width: 100%; font-weight: 400; }
+.trk-form .btn { height: 44px; }
+@media (max-width: 720px) { .trk-form { grid-template-columns: 1fr; } }
+
+.trk-card { margin-top: 22px; background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 22px; }
+.trk-head { display: flex; flex-wrap: wrap; gap: 14px 36px; padding-bottom: 18px; border-bottom: 1px solid var(--line); }
+.trk-head > div { display: grid; gap: 3px; }
+.trk-k, .trk-facts dt { font-size: 12px; color: #6b7280; text-transform: uppercase; letter-spacing: .04em; }
+.trk-status { color: #0b7a3e; }
+.trk-status.s-cancelled, .trk-status.s-refunded { color: #b42318; }
+
+.trk-steps { list-style: none; display: grid; grid-template-columns: repeat(5, 1fr); gap: 0; padding: 0; margin: 26px 0 22px; counter-reset: s; }
+.trk-steps li { position: relative; display: grid; justify-items: center; gap: 8px; text-align: center; font-size: 13px; color: #8a8f98; }
+.trk-steps li::before { content: ''; position: absolute; top: 15px; inset-inline-start: -50%; width: 100%; height: 3px; background: #e5e7eb; z-index: 0; }
+.trk-steps li:first-child::before { display: none; }
+.trk-steps li.done::before, .trk-steps li.now::before { background: #0b7a3e; }
+.trk-steps .dot { position: relative; z-index: 1; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: #fff; border: 2px solid #d1d5db; font-weight: 700; font-size: 13px; }
+.trk-steps li.done { color: #222; }
+.trk-steps li.done .dot { background: #0b7a3e; border-color: #0b7a3e; color: #fff; }
+.trk-steps li.now { color: #111; font-weight: 700; }
+.trk-steps li.now .dot { border-color: #0b7a3e; color: #0b7a3e; box-shadow: 0 0 0 5px rgba(11, 122, 62, .14); }
+@media (max-width: 560px) { .trk-steps { font-size: 11px; } .trk-steps li { font-size: 11px; } }
+
+.trk-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px 28px; margin: 0 0 8px; }
+.trk-facts > div { display: grid; gap: 4px; }
+.trk-facts dd { margin: 0; }
+.trk-facts .hl { grid-column: 1 / -1; background: #f0f9f4; border: 1px solid #c9ebd7; border-radius: 10px; padding: 12px 14px; }
+.trk-facts .hl dd { font-size: 18px; font-weight: 700; }
+
+.trk-h2 { font-size: 18px; margin: 26px 0 12px; }
+.trk-history { list-style: none; margin: 0 0 18px; padding: 0; border-inline-start: 2px solid #e5e7eb; }
+.trk-history li { position: relative; padding: 0 0 16px 18px; padding-inline-start: 18px; display: grid; gap: 2px; }
+.trk-history li::before { content: ''; position: absolute; inset-inline-start: -7px; top: 4px; width: 12px; height: 12px; border-radius: 50%; background: #d1d5db; }
+.trk-history li.latest::before { background: #0b7a3e; }
+.trk-history time { font-size: 12px; color: #6b7280; }
+.trk-history .trk-loc { font-size: 14px; }
+.trk-history p { margin: 2px 0 0; color: #333; }
+.trk-muted { color: #6b7280; font-size: 14px; }

@@ -5,7 +5,7 @@ import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { devLoginCheck, devLoginCookie, devLogout, requireAdmin } from '@/lib/admin-auth';
 import { clearCatalogCache, getCategories, getProducts } from '@/lib/catalog';
-import { ORDER_STATUSES, setOrderStatus, type OrderStatus } from '@/lib/orders';
+import { ORDER_STATUSES, removeTrackingEvent, setOrderStatus, updateTracking, type OrderStatus } from '@/lib/orders';
 import { MAX_IMAGE_BYTES, customKey, insertProduct, isCustomKey, removeProduct, saveProductImage, sniffImage, updateProductRow } from '@/lib/product-store';
 import type { Locale, Product } from '@/lib/types';
 
@@ -29,8 +29,49 @@ export async function setStatusAction(formData: FormData) {
   const status = String(formData.get('status') ?? '') as OrderStatus;
   if (!(ORDER_STATUSES as readonly string[]).includes(status)) return;
   await setOrderStatus(String(formData.get('id') ?? ''), status);
-  revalidatePath('/admin/orders');
+  revalidatePath('/admin/orders', 'layout');
   revalidatePath('/admin');
+}
+
+const field = (formData: FormData, name: string, max: number) => String(formData.get(name) ?? '').replace(/\s+/g, ' ').trim().slice(0, max);
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** Order screen: status + current location + customer-visible note + carrier details. */
+export async function updateTrackingAction(formData: FormData) {
+  await requireAdmin();
+  const id = String(formData.get('id') ?? '');
+  if (!UUID.test(id)) redirect('/admin/orders');
+  const page = `/admin/orders/${id}`;
+  const status = String(formData.get('status') ?? '') as OrderStatus;
+  const url = field(formData, 'url', 500);
+  const eta = field(formData, 'eta', 10);
+  if (!(ORDER_STATUSES as readonly string[]).includes(status)) redirect(`${page}?error=${encodeURIComponent('Choose a valid status.')}`);
+  if (url && !/^https?:\/\/[^\s]+$/i.test(url)) redirect(`${page}?error=${encodeURIComponent('The tracking link must start with http:// or https://')}`);
+  if (eta && !/^\d{4}-\d{2}-\d{2}$/.test(eta)) redirect(`${page}?error=${encodeURIComponent('The estimated delivery date is not valid.')}`);
+  try {
+    await updateTracking(id, {
+      status, url, eta,
+      location: field(formData, 'location', 200),
+      note: field(formData, 'note', 500),
+      carrier: field(formData, 'carrier', 100),
+      number: field(formData, 'number', 100),
+    });
+  } catch (e) {
+    console.error('[admin] updateTracking failed:', e);
+    redirect(`${page}?error=${encodeURIComponent(e instanceof Error ? e.message : 'Could not save the update.')}`);
+  }
+  revalidatePath('/admin/orders', 'layout');
+  revalidatePath('/admin');
+  redirect(`${page}?saved=1`);
+}
+
+export async function removeTrackingEventAction(formData: FormData) {
+  await requireAdmin();
+  const id = String(formData.get('id') ?? '');
+  if (!UUID.test(id)) redirect('/admin/orders');
+  await removeTrackingEvent(id, Number(formData.get('index')));
+  revalidatePath(`/admin/orders/${id}`);
+  redirect(`/admin/orders/${id}`);
 }
 
 /* ------------------------------------------------------------ products */

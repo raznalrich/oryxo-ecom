@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import type { Canvas, FabricObject } from 'fabric';
 import { addDesignToCart } from '@/app/actions';
-import { COLOUR_HEX, DESIGN_STYLES, PRINTING_FEES, VIEW_LABELS, copy, type DesignStyle } from '@/lib/design-config';
+import { COLOUR_HEX, DESIGN_STYLES, PRINTING_FEES, STAGE, VIEW_LABELS, copy, type DesignStyle } from '@/lib/design-config';
 import type { Locale } from '@/lib/types';
 
 type Fabric = typeof import('fabric');
@@ -29,7 +29,7 @@ export interface DesignerProps {
 const FONTS = ['Arial', 'Helvetica', 'Georgia', 'Times New Roman', 'Courier New', 'Verdana', 'Tahoma', 'Impact', 'Trebuchet MS', 'Lato', 'Poppins'];
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 const IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/webp', 'image/gif']; // SVG is deliberately not accepted
-const SIZE = 640;
+const SIZE = STAGE;
 const EMPTY = '{"version":"6","objects":[]}';
 
 const fmt = (n: number, cur: string, l: Locale) => `${cur} ${new Intl.NumberFormat(l === 'ar' ? 'ar-AE' : 'en-US', { maximumFractionDigits: 2 }).format(n)}`;

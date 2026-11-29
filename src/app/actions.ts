@@ -62,7 +62,7 @@ export async function startCheckout(formData: FormData) {
     const id = await createPendingOrder({ lines: priced.lines, subtotal: priced.subtotal, currency: priced.currency, userId: u?.id, email: u?.email ?? 'test.customer@example.com', locale: l });
     if (id) await markOrderPaid(id, { email: u?.email ?? 'test.customer@example.com', phone: '+971500000000', total: priced.subtotal, shipping: { name: 'Test Customer', address: { line1: 'Test address 1', city: 'Dubai', country: 'AE' } } });
     writeCart([]);
-    redirect(href(l, '/checkout/success'));
+    redirect(href(l, '/checkout/success') + (id ? `?order=${id}` : ''));
   }
   if (!stripe) redirect(href(l, '/cart') + '?checkout=off');
 

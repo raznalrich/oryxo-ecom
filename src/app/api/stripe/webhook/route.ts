@@ -30,7 +30,10 @@ export async function POST(req: Request) {
         await markOrderPaid(orderId, {
           email: s.customer_details?.email ?? null,
           phone: s.customer_details?.phone ?? null,
-          shipping: (s.shipping_details as unknown as OrderRow['shipping']) ?? null,
+          // The event payload follows the webhook endpoint's API version: since 2025-03-31 Stripe moved the
+          // address to collected_information.shipping_details, older versions have it at shipping_details.
+          shipping: ((s as unknown as { collected_information?: { shipping_details?: unknown } }).collected_information?.shipping_details
+            ?? s.shipping_details) as unknown as OrderRow['shipping'] ?? null,
           total: (s.amount_total ?? 0) / 100,
           stripeSessionId: s.id,
         });
