@@ -13,10 +13,8 @@ h1, h2, h3 { color: #1b344d; }
 .mh-top { background: #edf2f7; color: #000; font-size: 15px; }
 .mh-top-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 40px; }
 .mh-lang { font-size: 13px; text-decoration: none; font-weight: 600; }
-.mh-promo { display: flex; align-items: center; gap: 8px; margin: 0; font-weight: 600; flex-wrap: wrap; justify-content: center; }
 .mh-top-right { display: flex; align-items: center; gap: 14px; }
 .mh-track { display: inline-flex; align-items: center; gap: 4px; text-decoration: none; font-size: 13px; }
-.mh-phone { display: inline-flex; align-items: center; gap: 4px; padding: 4px 12px; border-radius: 999px; font-size: 14px; }
 .mh-main { background: #000; color: #fff; }
 .mh-main-row { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 16px; min-height: 84px; }
 .mh-nav { display: flex; gap: 4px; }
@@ -28,6 +26,7 @@ h1, h2, h3 { color: #1b344d; }
 .mh-search { display: flex; align-items: center; gap: 8px; background: #fff; color: #555; border-radius: 8px; padding: 0 12px; width: min(100%, 320px); }
 .mh-search input { border: 0; outline: 0; background: transparent; font: 14px Poppins, Arial, sans-serif; padding: 11px 0; width: 100%; color: #111; }
 .mh-icon { position: relative; color: #fff; display: inline-grid; place-items: center; text-decoration: none; }
+.mh-lang-m { display: none; font-size: 13px; font-weight: 600; }
 .mh-icon .badge { position: absolute; top: -8px; inset-inline-end: -10px; margin: 0; min-width: 18px; font-size: 11px; line-height: 18px; background: #fff; color: #000; font-weight: 700; padding: 0 5px; }
 .mh-chips { background: #fff; border-bottom: 1px solid #ececec; }
 .mh-chips-row { display: flex; align-items: center; gap: 12px; padding-block: 10px; }
@@ -99,7 +98,8 @@ h1, h2, h3 { color: #1b344d; }
 /* ============ responsive ============ */
 @media (max-width: 1100px) { .tiles { grid-template-columns: repeat(3, 1fr); } .mf-grid { grid-template-columns: 1fr 1fr; } .mf-about { grid-column: 1 / -1; } }
 @media (max-width: 760px) {
-  .mh-top-right .mh-track, .mh-nav { display: none; }
+  .mh-top, .mh-nav { display: none; } /* the top bar is desktop-only */
+  .mh-lang-m { display: inline-grid; }
   .mh-top-row { flex-wrap: wrap; justify-content: center; }
   .mh-main-row { grid-template-columns: 1fr auto; min-height: 72px; }
   .mh-logo { grid-column: 1; grid-row: 1; }

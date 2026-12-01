@@ -31,3 +31,13 @@ empty `customize/` folders of the apparel categories (T-shirts & polos, hoodies 
 uniforms & workwear, caps & hats). Folders made this way contain a `.generated` file. To use real photos instead,
 replace the PNGs and delete `.generated`; folders without that file are never touched by the script.
 `npm run mockups -- --force` redraws all generated folders (e.g. after changing the drawings in `scripts/generate-mockups.mjs`).
+
+## How the pictures reach the live site
+
+`npm run build` first runs `scripts/build-assets.mjs` (the `prebuild` step). It converts every picture here into a
+web-sized WebP (max 1600 px wide) in `public/img/` and writes `data/asset-manifest.json`. On the live site the pictures
+are served from `/img/...` as static files; this folder itself is not shipped with the server functions (that made the
+deployment exceed Vercel's limits). Both outputs are generated, so they are not committed. In development (`npm run dev`)
+the pictures are read straight from this folder, so edits show up after a refresh.
+
+Run `npm run assets:build` to try the conversion on its own.

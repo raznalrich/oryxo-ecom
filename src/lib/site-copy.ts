@@ -22,9 +22,6 @@ export const SOCIALS = [
 ] as const;
 
 export const copy = {
-  promo1: l('50% PRICE DROP', 'تخفيض 50%'),
-  promo2: l('Extra 10% OFF', 'خصم إضافي 10%'),
-  promoCode: 'MERCH10',
   track: l('Track Order', 'تتبع الطلب'),
   navCustomize: l('Customize', 'خصّص'),
   navCorporate: l('Corporate Gifting', 'هدايا الشركات'),

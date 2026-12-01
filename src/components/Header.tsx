@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import type { Locale } from '@/lib/types';
 import { href, t } from '@/lib/i18n';
-import { CHIPS, PHONE, TRACK_PATH, copy } from '@/lib/site-copy';
+import { CHIPS, TRACK_PATH, copy } from '@/lib/site-copy';
 import CartBadge from './CartBadge';
 import Icon from './Icon';
 
@@ -14,15 +14,8 @@ export default function Header({ l }: { l: Locale }) {
       <div className="mh-top">
         <div className="mh-wrap mh-top-row">
           <Link className="mh-lang" href={href(other, '/')} hrefLang={other} lang={other}>{d.language}</Link>
-          <p className="mh-promo">
-            <span className="pill">{copy.promo1[l]}</span>
-            <span>{copy.promo2[l]}</span>
-            <span className="pill">{copy.promoCode}</span>
-            <span aria-hidden="true">🎉</span>
-          </p>
           <div className="mh-top-right">
             <Link className="mh-track" href={href(l, TRACK_PATH)}><Icon name="pin" size={16} /> {copy.track[l]}</Link>
-            <a className="pill mh-phone" href={PHONE.href} dir="ltr"><Icon name="phone" size={15} /> {PHONE.label}</a>
           </div>
         </div>
       </div>
@@ -44,6 +37,8 @@ export default function Header({ l }: { l: Locale }) {
             </form>
             <Link className="mh-icon" href={href(l, '/cart')} aria-label={d.cart}><Icon name="cart" size={24} /><CartBadge /></Link>
             <Link className="mh-icon" href={href(l, '/account')} aria-label={d.account}><Icon name="user" size={24} /></Link>
+            {/* Phones: the top bar is hidden, so the language switch sits here. */}
+            <Link className="mh-icon mh-lang-m" href={href(other, '/')} hrefLang={other} lang={other}>{d.language}</Link>
           </div>
         </div>
       </div>

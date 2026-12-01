@@ -1,6 +1,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import sharp from 'sharp';
+import { ASSETS_DIR, assetUrl } from '@/lib/asset-folders';
 
 export const runtime = 'nodejs';
 
@@ -21,7 +22,7 @@ const CACHE = () => (process.env.NODE_ENV === 'production' ? 'public, max-age=36
  * Optional ?w=<pixels> returns a resized WebP (widths are rounded up to a multiple of 200, max 3000) so big originals stay fast.
  */
 export async function GET(req: Request, { params }: { params: { path: string[] } }) {
-  const root = path.resolve(process.cwd(), 'assets');
+  const root = path.resolve(ASSETS_DIR());
   const segs = params.path.map((s) => {
     try { return /%[0-9a-f]{2}/i.test(s) ? decodeURIComponent(s) : s; } catch { return s; }
   });
@@ -30,6 +31,10 @@ export async function GET(req: Request, { params }: { params: { path: string[] }
   const ext = path.extname(file).toLowerCase();
   const type = TYPES[ext];
   if (!type || !file.startsWith(root + path.sep)) return new Response('Not found', { status: 404 });
+
+  // Production: pictures are static files in /img (see scripts/build-assets.mjs). Old /assets links are redirected.
+  const built = assetUrl(...segs);
+  if (built.startsWith('/img/')) return Response.redirect(new URL(built, req.url), 308);
 
   try {
     const wParam = Number(new URL(req.url).searchParams.get('w'));
